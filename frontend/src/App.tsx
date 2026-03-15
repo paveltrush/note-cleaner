@@ -1,4 +1,5 @@
 import { useState } from "react";
+import ReactMarkdown from "react-markdown";
 
 function App() {
   const [input, setInput] = useState("");
@@ -14,102 +15,56 @@ function App() {
     });
 
     const data = await res.json();
-    console.log(data)
-    setOutput(data.html);
+    setOutput(data.markdown);
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 text-slate-900">
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-        <header className="mb-8 flex flex-col gap-2">
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-            Note Cleaner
-          </h1>
-          <p className="max-w-2xl text-sm text-slate-600 sm:text-base">
-            Paste messy notes on the left, click <span className="font-medium">Beautify</span>, and preview the cleaned HTML on the right.
-          </p>
-        </header>
-
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="flex flex-col gap-4 border-b border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-              <span className="text-sm font-medium text-slate-700">
-                Editor & Preview
-              </span>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setInput("");
-                  setOutput("");
-                }}
-                className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-300"
-              >
-                Clear
-              </button>
-
-              <button
-                type="button"
-                onClick={beautify}
-                className="inline-flex items-center justify-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2"
-              >
-                Beautify
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-0 md:grid-cols-2">
-            <section className="p-4 sm:p-6 md:border-r md:border-slate-200">
-              <div className="mb-3 flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-slate-700">Input</h2>
-                <span className="text-xs text-slate-500">
-                  {input.length.toLocaleString()} chars
-                </span>
-              </div>
-
-              <textarea
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder="Paste your notes here…"
-                className="min-h-[320px] w-full resize-y rounded-xl border border-slate-200 bg-slate-50/50 p-4 text-sm leading-6 text-slate-900 shadow-inner placeholder:text-slate-400 focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-200"
-              />
-              <p className="mt-3 text-xs text-slate-500">
-                Tip: Use <span className="font-medium">Shift+Enter</span> for new lines.
-              </p>
-            </section>
-
-            <section className="p-4 sm:p-6">
-              <div className="mb-3 flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-slate-700">Preview</h2>
-                <span className="text-xs text-slate-500">Rendered HTML</span>
-              </div>
-
-              <div className="min-h-[320px] w-full overflow-auto rounded-xl border border-slate-200 bg-white p-4 shadow-inner">
-                {output ? (
-                  <div
-                    className="prose prose-slate max-w-none prose-headings:tracking-tight prose-a:text-slate-900"
-                    dangerouslySetInnerHTML={{ __html: output }}
-                  />
-                ) : (
-                  <div className="flex min-h-[280px] items-center justify-center text-sm text-slate-500">
-                    Nothing to preview yet.
-                  </div>
-                )}
-              </div>
-
-              <p className="mt-3 text-xs text-slate-500">
-                Note: rendering HTML uses <span className="font-medium">dangerouslySetInnerHTML</span>; ensure the backend sanitizes output.
-              </p>
-            </section>
-          </div>
+    <div className="min-h-screen bg-gray-50 p-8">
+      <div className="mx-auto max-w-7xl">
+        <h1 className="mb-8 text-4xl font-bold text-gray-900">Note Cleaner</h1>
+        
+        <div className="mb-6 flex gap-4">
+          <button
+            onClick={beautify}
+            className="rounded-lg bg-blue-600 px-8 py-3 text-lg font-semibold text-white shadow-md transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+          >
+            Beautify
+          </button>
+          <button
+            onClick={() => {
+              setInput("");
+              setOutput("");
+            }}
+            className="rounded-lg bg-gray-400 px-8 py-3 text-lg font-semibold text-white shadow-md transition hover:bg-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2"
+          >
+            Clear
+          </button>
         </div>
 
-        <footer className="mt-8 text-xs text-slate-500">
-          Built with React + Tailwind.
-        </footer>
+        <div className="grid grid-cols-2 gap-6">
+          <div className="flex flex-col">
+            <h2 className="mb-3 text-xl font-semibold text-gray-700">Input Text</h2>
+            <textarea
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Paste your messy notes here..."
+              className="h-[600px] resize-none rounded-lg border border-gray-300 bg-white p-4 text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+
+          <div className="flex flex-col">
+            <h2 className="mb-3 text-xl font-semibold text-gray-700">Formatted Output</h2>
+            <div className="h-[600px] overflow-auto rounded-lg border border-gray-300 bg-white p-6 shadow-sm">
+              {output ? (
+                <div className="prose prose-lg max-w-none">
+                  <ReactMarkdown>{output}</ReactMarkdown>
+                </div>
+              ) : (
+                <p className="text-gray-400">Formatted notes will appear here...</p>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

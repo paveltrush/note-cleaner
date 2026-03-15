@@ -14,7 +14,7 @@ app = FastAPI()
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=["http://localhost:5173"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -30,23 +30,38 @@ class TextRequest(BaseModel):
 async def beautify(req: TextRequest):
 
     prompt = f"""
-    Convert the following messy text into structured markdown.
+    You are a text structuring engine that converts messy, unstructured text into clean, readable markdown.
 
+RULES:
+- DO NOT rewrite or rephrase any words - keep the exact original wording
+- DO NOT change the meaning or add new information
+- Structure the text using markdown headings (##, ###) when topics change
+- Use bullet points (-) to organize related items or lists
+- Use **bold** to highlight important information (deadlines, action items, key decisions)
+- Use > blockquotes for important notices or warnings
+- Add ⚠️ emoji before critical deadlines or urgent items
+- Add proper spacing between sections for readability
+- If the text contains dates, times, or numbers, preserve them exactly
 
-    Rules:
-    - Do not rewrite words
-    - Keep original meaning
-    - Use headings
-    - Use bullet lists
-    - Highlight deadlines
+FORMAT GUIDELINES:
+- Main topics should be ## headings
+- Subtopics should be ### headings
+- Action items should be bullet points with **bold** for the action verb
+- Deadlines should be highlighted: **⚠️ Deadline: [date]**
 
+Return ONLY the formatted markdown, no explanations or meta-commentary.
+    
     Text:
     {req.text}
     """
 
     response = client.chat.completions.create(
         model="gpt-4.1-mini",
-        messages=[{"role": "user", "content": prompt}]
+        messages=[
+                {"role": "system", "content": "You structure messy text into clean notes."},
+                {"role": "user", "content": prompt},
+            ],
+        temperature=0.2
     )
 
     md = response.choices[0].message.content
@@ -56,3 +71,7 @@ async def beautify(req: TextRequest):
         "markdown": md,
         "html": html
     }
+    
+@app.get("/test")
+def test():
+    return {"status": "ok"}
