@@ -4,19 +4,28 @@ import ReactMarkdown from "react-markdown";
 function App() {
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
+  const [isBeautifying, setIsBeautifying] = useState(false);
 
   const beautify = async () => {
-    const res = await fetch("http://localhost:8000/api/beautify", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ text: input })
-    });
+    if (!input.trim() || isBeautifying) return;
 
-    const data = await res.json();
-    setOutput(data.markdown);
-  };
+    try {
+      setIsBeautifying(true);
+
+      const res = await fetch("http://localhost:8000/api/beautify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: input })
+      });
+
+      if (!res.ok) throw new Error("Beautify failed");
+
+      const data = await res.json();
+      setOutput(data.markdown ?? "");
+    } finally {
+      setIsBeautifying(false);
+    }
+  }
 
   const save = async () => {
     if (!output.trim()) return;
@@ -52,10 +61,12 @@ function App() {
               onClick={beautify}
               className="rounded-lg bg-blue-600 px-8 py-3 text-lg font-semibold text-white shadow-md transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
             >
-              Beautify
+               {isBeautifying ? "Beautifying..." : "Beautify"}
             </button>
             <button
               onClick={() => {
+                if (isBeautifying) return;
+                
                 setInput("");
                 setOutput("");
               }}
