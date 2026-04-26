@@ -18,28 +18,62 @@ function App() {
     setOutput(data.markdown);
   };
 
+  const save = async () => {
+    if (!output.trim()) return;
+
+    const res = await fetch("http://localhost:8000/api/export", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ markdown: output })
+    });
+
+    if (!res.ok) throw new Error("Export failed");
+
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "note-cleaned.zip";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 p-8">
       <div className="mx-auto max-w-7xl">
         <h1 className="mb-8 text-4xl font-bold text-gray-900">Note Cleaner</h1>
-        
-        <div className="mb-6 flex gap-4">
+        <div className="flex justify-between mb-6">
+          <div className="flex gap-4">
+            <button
+              onClick={beautify}
+              className="rounded-lg bg-blue-600 px-8 py-3 text-lg font-semibold text-white shadow-md transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+            >
+              Beautify
+            </button>
+            <button
+              onClick={() => {
+                setInput("");
+                setOutput("");
+              }}
+              className="rounded-lg bg-gray-400 px-8 py-3 text-lg font-semibold text-white shadow-md transition hover:bg-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2"
+            >
+              Clear
+            </button>
+           
+          </div>
           <button
-            onClick={beautify}
-            className="rounded-lg bg-blue-600 px-8 py-3 text-lg font-semibold text-white shadow-md transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-          >
-            Beautify
-          </button>
-          <button
-            onClick={() => {
-              setInput("");
-              setOutput("");
-            }}
-            className="rounded-lg bg-gray-400 px-8 py-3 text-lg font-semibold text-white shadow-md transition hover:bg-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2"
-          >
-            Clear
-          </button>
+              onClick={save}
+              disabled={!output.trim()}
+              className="justify-end rounded-lg bg-emerald-600 px-8 py-3 text-lg font-semibold text-white shadow-md transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
+            >
+              Save
+            </button>
         </div>
+
 
         <div className="grid grid-cols-2 gap-6">
           <div className="flex flex-col">
