@@ -8,5 +8,5 @@
       "default_popup": "popup.html"
     },
     "permissions": ["clipboardWrite"],
-    "host_permissions": ["http://localhost:8000/*"]
+    "host_permissions": ["http://localhost:8000/*", "http://3-134-66-19:5173/*"]
   }
