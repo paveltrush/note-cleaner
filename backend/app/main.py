@@ -21,7 +21,7 @@ app = FastAPI()
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[os.getenv("APP_URI", "http://localhost:5173")],
+    allow_origins=[os.getenv("APP_URI", "http://3.134.66.19:8000")],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
