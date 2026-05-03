@@ -6,6 +6,7 @@ from pydantic import BaseModel
 import markdown
 from openai import OpenAI
 from dotenv import load_dotenv
+from pathlib import Path
 
 import os
 
@@ -15,7 +16,11 @@ from fastapi.responses import StreamingResponse
 from docx import Document
 from weasyprint import HTML
 
-load_dotenv()
+ENV_PATH = Path(__file__).resolve().parents[1] / ".env"  # backend/.env
+
+
+load_dotenv(dotenv_path=ENV_PATH)
+print(f"{os.getenv("APP_URI", "none")}")
 
 app = FastAPI()
 
