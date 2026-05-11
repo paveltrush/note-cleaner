@@ -218,6 +218,25 @@ $save.addEventListener("click", () => void saveZip());
 
 $input.addEventListener("input", updateCountsAndButtons);
 
+async function loadSelectedTextFromContextMenu() {
+  // chrome.storage.session exists in MV3
+  const { selectedText } = await chrome.storage.session.get("selectedText");
+  if (typeof selectedText === "string" && selectedText.trim()) {
+    $input.value = selectedText;
+    // Clear it so old selections don't keep reappearing
+    await chrome.storage.session.remove("selectedText");
+    updateCountsAndButtons();
+    setStatus("Loaded selection");
+    // Optional: auto-run beautify immediately
+    await beautify();
+  }
+}
+
 // Initial state
 updateCountsAndButtons();
 setStatus("Ready");
+
+// Load selection if present
+loadSelectedTextFromContextMenu().catch((e) => {
+  console.error("Failed to load selected text:", e);
+});
