@@ -2,8 +2,9 @@
   "name": "extension",
   "version": "1.0.0",
   "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+ "scripts": {
+    "config": "node scripts/config-build.mjs",
+    "build": "npm run config && tsc -p tsconfig.json"
   },
   "keywords": [],
   "author": "",
@@ -11,6 +12,7 @@
   "description": "",
   "devDependencies": {
     "@types/chrome": "^0.1.42",
+    "dotenv": "^17.4.2",
     "typescript": "^6.0.3"
   }
 }

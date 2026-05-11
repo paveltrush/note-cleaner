@@ -1,5 +1,5 @@
 "use strict";
-const API_BASE = "http://localhost:8000";
+const API_BASE = window.__NOTE_CLEANER__?.API_BASE ?? "http://localhost:8000";
 const inputEl = document.getElementById("input");
 const outputEl = document.getElementById("output");
 const statusEl = document.getElementById("status");

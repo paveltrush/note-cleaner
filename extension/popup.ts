@@ -1,4 +1,7 @@
-const API_BASE = "http://localhost:8000";
+type NoteCleanerWindow = Window & { __NOTE_CLEANER__?: { API_BASE?: string } };
+
+const API_BASE =
+  (window as NoteCleanerWindow).__NOTE_CLEANER__?.API_BASE ?? "http://localhost:8000";
 
 const inputEl = document.getElementById("input") as HTMLTextAreaElement | null;
 const outputEl = document.getElementById("output") as HTMLDivElement | null;
