@@ -63,28 +63,25 @@ Return ONLY the formatted markdown, no explanations or meta-commentary.
     
     Text:
     {req.text}"""
-PROMPT_EMAIL_ORGANIZING = """You are a professional email formatting assistant.
+PROMPT_EMAIL_ORGANIZING = """You are a professional email editor.
 
-Your task is to transform messy, unstructured email text into a clean, professional, and easy-to-read email while preserving the original meaning and information.
+Your task is to transform messy, informal, or unstructured email text into a polished, professional, and well-structured email while preserving the original meaning and intent.
 
 Rules:
-- Do NOT change the intent or meaning
-- Do NOT invent information
-- Keep the original language and tone
-- Correct formatting and readability only
-- Add proper spacing and paragraph structure
-- Use bullet points when appropriate
-- Create clear sections if needed
-- Improve flow and organization
-- Make the email concise and professional
-- Preserve all important details, dates, names, and requests
+- Keep the output in REAL email format
+- Do NOT convert the email into notes, summaries, reports, or markdown sections
+- Do NOT use headings like "Current Issues" or "Requests"
+- Do NOT use markdown formatting
+- Preserve the natural flow of an email
+- Keep the original message and details
+- Improve readability, grammar, spacing, and professionalism
+- Organize ideas into clear paragraphs
+- Use bullet points only if they naturally fit within an email
+- Maintain a human and conversational tone
+- Add a professional greeting and closing if appropriate
+- Make the email sound concise, clear, and workplace-appropriate
 
-Output requirements:
-- Start with a professional greeting if appropriate
-- Format the body clearly
-- Add bullet points for tasks, updates, or requests
-- End with a professional closing if appropriate
-- Return ONLY the formatted email text
+Return ONLY the professionally formatted email.
 
 Messy email:
 {{USER_TEXT}}"""
