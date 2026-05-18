@@ -128,11 +128,21 @@
     <div class="wrap">
       <header>
         <h1>Note Cleaner</h1>
+        
+        <select id="modeSelect" class="select" title="Choose a preset">
+          <option value="basic" selected>Basic (default)</option>
+          <option value="email">Email organizing</option>
+          <option value="work_chat">Messy work chat</option>
+          <option value="student_notes">Student notes</option>
+          <option value="tasks">Tasks</option>
+        </select>
+
         <div class="btns">
           <button id="beautifyBtn" class="primary">Beautify</button>
           <button id="clearBtn" class="gray">Clear</button>
           <button id="saveBtn" class="green" disabled>Save</button>
         </div>
+      </div>
       </header>
 
       <main>

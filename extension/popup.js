@@ -1,5 +1,11 @@
 "use strict";
 const API_BASE = window.__NOTE_CLEANER__?.API_BASE ?? "http://localhost:8000";
+// NEW: preset constants (UI labels + request values). Prompts live in backend.
+const MODE_BASIC = "basic";
+const MODE_EMAIL = "email";
+const MODE_WORK_CHAT = "work_chat";
+const MODE_STUDENT_NOTES = "student_notes";
+const MODE_TASKS = "tasks";
 const inputEl = document.getElementById("input");
 const outputEl = document.getElementById("output");
 const statusEl = document.getElementById("status");
@@ -8,6 +14,7 @@ const beautifyBtn = document.getElementById("beautifyBtn");
 const clearBtn = document.getElementById("clearBtn");
 const copyBtn = document.getElementById("copyBtn");
 const saveBtn = document.getElementById("saveBtn");
+const modeSelectEl = document.getElementById("modeSelect");
 let isBeautifying = false;
 let lastMarkdown = "";
 function must(el, id) {
@@ -23,6 +30,17 @@ const $beautify = must(beautifyBtn, "beautifyBtn");
 const $clear = must(clearBtn, "clearBtn");
 const $copy = must(copyBtn, "copyBtn");
 const $save = must(saveBtn, "saveBtn");
+const $modeSelect = modeSelectEl; // don't hard-require it yet
+function getSelectedMode() {
+    const v = ($modeSelect?.value || MODE_BASIC);
+    return (v === MODE_BASIC ||
+        v === MODE_EMAIL ||
+        v === MODE_WORK_CHAT ||
+        v === MODE_STUDENT_NOTES ||
+        v === MODE_TASKS)
+        ? v
+        : MODE_BASIC;
+}
 function setStatus(msg) {
     $status.textContent = msg;
 }
@@ -103,13 +121,15 @@ async function beautify() {
     const text = $input.value;
     if (!text.trim() || isBeautifying)
         return;
+    const mode = getSelectedMode(); // NEW
     setBusy(true);
     setStatus("Calling /api/beautify ...");
     try {
         const res = await fetch(`${API_BASE}/api/beautify`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text })
+            // send mode to backend
+            body: JSON.stringify({ text, mode }),
         });
         if (!res.ok)
             throw new Error(`Beautify failed (${res.status})`);

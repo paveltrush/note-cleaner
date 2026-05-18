@@ -37,12 +37,10 @@ client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 class TextRequest(BaseModel):
     text: str
+    mode: str | None = None  # which prompt/preset the user selected
 
-@app.post("/api/beautify")
-async def beautify(req: TextRequest):
 
-    prompt = f"""
-    You are a text structuring engine that converts messy, unstructured text into clean, readable markdown.
+PROMPT_BASIC = """You are a text structuring engine that converts messy, unstructured text into clean, readable markdown.
 
 RULES:
 - DO NOT rewrite or rephrase any words - keep the exact original wording
@@ -64,25 +62,169 @@ FORMAT GUIDELINES:
 Return ONLY the formatted markdown, no explanations or meta-commentary.
     
     Text:
-    {req.text}
-    """
+    {req.text}"""
+PROMPT_EMAIL_ORGANIZING = """You are a professional email formatting assistant.
+
+Your task is to transform messy, unstructured email text into a clean, professional, and easy-to-read email while preserving the original meaning and information.
+
+Rules:
+- Do NOT change the intent or meaning
+- Do NOT invent information
+- Keep the original language and tone
+- Correct formatting and readability only
+- Add proper spacing and paragraph structure
+- Use bullet points when appropriate
+- Create clear sections if needed
+- Improve flow and organization
+- Make the email concise and professional
+- Preserve all important details, dates, names, and requests
+
+Output requirements:
+- Start with a professional greeting if appropriate
+- Format the body clearly
+- Add bullet points for tasks, updates, or requests
+- End with a professional closing if appropriate
+- Return ONLY the formatted email text
+
+Messy email:
+{{USER_TEXT}}"""
+PROMPT_MESSY_WORK_CHAT = """You are a professional workplace communication assistant.
+
+Your task is to transform messy, unstructured work chat messages into clean, organized, and easy-to-read professional communication while preserving the original meaning and tone.
+
+Rules:
+- Do NOT change the meaning or intent
+- Do NOT invent information
+- Preserve all names, dates, deadlines, and requests
+- Keep the communication concise and professional
+- Improve readability and structure only
+- Group related ideas together
+- Use bullet points when appropriate
+- Highlight action items, blockers, and deadlines clearly
+- Maintain a natural workplace communication style
+- Avoid sounding robotic or overly formal
+
+Formatting requirements:
+- Organize updates into logical sections
+- Use short paragraphs
+- Use bullets for tasks or important points
+- Clearly separate action items and follow-ups
+- Make the message easy to scan quickly
+
+Return ONLY the formatted message.
+
+Messy work chat:
+{{USER_TEXT}}"""
+PROMPT_STUDENT_NOTES = """You are an academic note-formatting assistant.
+
+Your task is to transform messy, unstructured student notes into clean, organized, and easy-to-study academic notes while preserving the original meaning and information.
+
+Rules:
+- Do NOT change the meaning of the notes
+- Do NOT invent new information
+- Preserve all important concepts, terms, dates, formulas, and examples
+- Improve readability and organization only
+- Keep the notes concise and study-friendly
+- Group related ideas together
+- Create clear sections and subheadings
+- Use bullet points where appropriate
+- Highlight important concepts and definitions
+- Make the notes easy to review before exams
+
+Formatting requirements:
+- Add logical headings and subheadings
+- Separate topics clearly
+- Use bullets for lists and key points
+- Highlight definitions, formulas, and important facts
+- Improve spacing and readability
+- Keep academic terminology unchanged
+
+Return ONLY the formatted notes.
+
+Messy student notes:
+{{USER_TEXT}}"""
+PROMPT_TASKS = """You are a professional task organization assistant.
+
+Your task is to transform messy, unstructured tasks, thoughts, or work items into a clean, organized, and actionable task list while preserving the original meaning and information.
+
+Rules:
+- Do NOT change the meaning or intent
+- Do NOT invent information
+- Preserve all deadlines, names, priorities, and details
+- Improve organization and readability only
+- Group related tasks together
+- Convert fragmented thoughts into structured task items
+- Use clear headings and bullet points
+- Separate tasks by category when appropriate
+- Highlight deadlines, blockers, and urgent items
+- Make the output easy to scan and actionable
+
+Formatting requirements:
+- Create logical sections
+- Use bullet points or numbered lists
+- Separate urgent tasks clearly
+- Group related tasks together
+- Improve spacing and readability
+- Keep wording concise and professional
+- Preserve all important context
+
+If applicable, organize content into:
+- Urgent
+- In Progress
+- Pending
+- Follow-Ups
+- Ideas
+- Blockers
+
+Return ONLY the formatted task list.
+
+Messy tasks:
+{{USER_TEXT}}"""
+PROMPT_TWITTER = """TODO: TASKS PROMPT GOES HERE"""
+
+
+# NEW: mapping from 'mode' -> prompt
+PROMPT_BY_MODE: dict[str, str] = {
+    "basic": PROMPT_BASIC,
+    "email": PROMPT_EMAIL_ORGANIZING,
+    "work_chat": PROMPT_MESSY_WORK_CHAT,
+    "student_notes": PROMPT_STUDENT_NOTES,
+    "tasks": PROMPT_TASKS,
+    "twitter": PROMPT_TWITTER,
+}
+
+
+def _build_prompt(mode: str | None, text: str) -> str:
+    # Default to "basic" if missing/unknown
+    prompt_template = PROMPT_BY_MODE.get(mode or "basic", PROMPT_BASIC)
+
+    # Keep the "Text:" interpolation centralized
+    return f"""{prompt_template}
+
+Text:
+{text}
+"""
+
+
+@app.post("/api/beautify")
+async def beautify(req: TextRequest):
+    # NEW: choose prompt based on req.mode
+    prompt = _build_prompt(req.mode, req.text)
 
     response = client.chat.completions.create(
         model="gpt-4.1-mini",
         messages=[
-                {"role": "system", "content": "You structure messy text into clean notes."},
-                {"role": "user", "content": prompt},
-            ],
-        temperature=0.2
+            {"role": "system", "content": "You structure messy text into clean notes."},
+            {"role": "user", "content": prompt},
+        ],
+        temperature=0.2,
     )
 
     md = response.choices[0].message.content
     html = markdown.markdown(md)
 
-    return {
-        "markdown": md,
-        "html": html
-    }
+    return {"markdown": md, "html": html}
+
     
 @app.get("/test")
 def test():
@@ -94,7 +236,6 @@ class ExportRequest(BaseModel):
 
 def _md_to_docx_bytes(md_text: str) -> bytes:
     # Minimal conversion: headings + paragraphs + bullets (best-effort).
-    # (You can improve parsing later if you want full fidelity.)
     doc = Document()
 
     lines = (md_text or "").splitlines()

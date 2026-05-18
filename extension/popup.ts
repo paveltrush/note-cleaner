@@ -3,6 +3,20 @@ type NoteCleanerWindow = Window & { __NOTE_CLEANER__?: { API_BASE?: string } };
 const API_BASE =
   (window as NoteCleanerWindow).__NOTE_CLEANER__?.API_BASE ?? "http://localhost:8000";
 
+// NEW: preset constants (UI labels + request values). Prompts live in backend.
+const MODE_BASIC = "basic";
+const MODE_EMAIL = "email";
+const MODE_WORK_CHAT = "work_chat";
+const MODE_STUDENT_NOTES = "student_notes";
+const MODE_TASKS = "tasks";
+
+type Mode =
+  | typeof MODE_BASIC
+  | typeof MODE_EMAIL
+  | typeof MODE_WORK_CHAT
+  | typeof MODE_STUDENT_NOTES
+  | typeof MODE_TASKS;
+
 const inputEl = document.getElementById("input") as HTMLTextAreaElement | null;
 const outputEl = document.getElementById("output") as HTMLDivElement | null;
 const statusEl = document.getElementById("status") as HTMLDivElement | null;
@@ -12,6 +26,8 @@ const beautifyBtn = document.getElementById("beautifyBtn") as HTMLButtonElement 
 const clearBtn = document.getElementById("clearBtn") as HTMLButtonElement | null;
 const copyBtn = document.getElementById("copyBtn") as HTMLButtonElement | null;
 const saveBtn = document.getElementById("saveBtn") as HTMLButtonElement | null;
+
+const modeSelectEl = document.getElementById("modeSelect") as HTMLSelectElement | null;
 
 let isBeautifying = false;
 let lastMarkdown = "";
@@ -31,10 +47,24 @@ const $clear = must(clearBtn, "clearBtn");
 const $copy = must(copyBtn, "copyBtn");
 const $save = must(saveBtn, "saveBtn");
 
+const $modeSelect = modeSelectEl; // don't hard-require it yet
+
+function getSelectedMode(): Mode {
+  const v = ($modeSelect?.value || MODE_BASIC) as Mode;
+  return (
+    v === MODE_BASIC ||
+    v === MODE_EMAIL ||
+    v === MODE_WORK_CHAT ||
+    v === MODE_STUDENT_NOTES ||
+    v === MODE_TASKS
+  )
+    ? v
+    : MODE_BASIC;
+}
+
 function setStatus(msg: string) {
   $status.textContent = msg;
 }
-
 function escapeHtml(s: string) {
   return s.replace(/[&<>"']/g, (c) => {
     const map: Record<string, string> = {
@@ -124,6 +154,8 @@ async function beautify() {
   const text = $input.value;
   if (!text.trim() || isBeautifying) return;
 
+  const mode = getSelectedMode(); // NEW
+
   setBusy(true);
   setStatus("Calling /api/beautify ...");
 
@@ -131,7 +163,8 @@ async function beautify() {
     const res = await fetch(`${API_BASE}/api/beautify`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text })
+      // send mode to backend
+      body: JSON.stringify({ text, mode }),
     });
 
     if (!res.ok) throw new Error(`Beautify failed (${res.status})`);
@@ -150,7 +183,6 @@ async function beautify() {
     setBusy(false);
   }
 }
-
 function clearAll() {
   if (isBeautifying) return;
 
