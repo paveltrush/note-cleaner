@@ -238,7 +238,6 @@ async def beautify(req: TextRequest):
     response = client.chat.completions.create(
         model="gpt-4.1-mini",
         messages=[
-            {"role": "system", "content": "You structure messy text into clean notes."},
             {"role": "user", "content": prompt},
         ],
         temperature=0.2,
