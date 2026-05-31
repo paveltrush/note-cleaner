@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 
 function App() {
@@ -6,13 +6,17 @@ function App() {
   const [output, setOutput] = useState("");
   const [isBeautifying, setIsBeautifying] = useState(false);
 
+  useEffect(() => {
+    document.title = "Note Cleaner";
+  }, []);
+
   const beautify = async () => {
     if (!input.trim() || isBeautifying) return;
 
     try {
       setIsBeautifying(true);
 
-      const res = await fetch("http://localhost:8000/api/beautify", {
+      const res = await fetch("https://note-cleaner/api/beautify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text: input })
@@ -30,7 +34,7 @@ function App() {
   const save = async () => {
     if (!output.trim()) return;
 
-    const res = await fetch("http://localhost:8000/api/export", {
+    const res = await fetch("https://note-cleaner/api/export", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ markdown: output })
