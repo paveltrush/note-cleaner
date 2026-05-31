@@ -26,7 +26,7 @@ app = FastAPI()
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[os.getenv("APP_URI", "http://3.134.66.19:8000")],
+    allow_origins=[os.getenv("APP_URI", "https://note-cleaner.com")],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

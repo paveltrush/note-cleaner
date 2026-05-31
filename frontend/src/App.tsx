@@ -16,7 +16,7 @@ function App() {
     try {
       setIsBeautifying(true);
 
-      const res = await fetch("https://note-cleaner/api/beautify", {
+      const res = await fetch("https://note-cleaner.com/api/beautify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text: input })
@@ -34,7 +34,7 @@ function App() {
   const save = async () => {
     if (!output.trim()) return;
 
-    const res = await fetch("https://note-cleaner/api/export", {
+    const res = await fetch("https://note-cleaner.com/api/export", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ markdown: output })
