@@ -11,10 +11,10 @@ const inCountEl = document.getElementById("inCount") as HTMLSpanElement | null;
 const beautifyBtn = document.getElementById("beautifyBtn") as HTMLButtonElement | null;
 const clearBtn = document.getElementById("clearBtn") as HTMLButtonElement | null;
 const copyBtn = document.getElementById("copyBtn") as HTMLButtonElement | null;
-const saveBtn = document.getElementById("saveBtn") as HTMLButtonElement | null;
+const exportBtn = document.getElementById("exportBtn") as HTMLButtonElement | null;
 
 const notesDropdownEl = document.getElementById("notesDropdown") as HTMLSelectElement | null;
-const addNoteBtnEl   = document.getElementById("addNoteBtn")   as HTMLButtonElement | null;
+const saveNoteBtnEl = document.getElementById("saveNoteBtn") as HTMLButtonElement | null;
 
 let isBeautifying = false;
 let lastMarkdown = "";
@@ -32,11 +32,10 @@ const $inCount = must(inCountEl, "inCount");
 const $beautify = must(beautifyBtn, "beautifyBtn");
 const $clear = must(clearBtn, "clearBtn");
 const $copy = must(copyBtn, "copyBtn");
-const $save = must(saveBtn, "saveBtn");
+const $export = must(exportBtn, "exportBtn");
 
 const $notesDropdown = must(notesDropdownEl, "notesDropdown");
-const $addNoteBtn    = must(addNoteBtnEl,    "addNoteBtn");
-
+const $saveNote = must(saveNoteBtnEl, "saveNoteBtn");
 
 interface SavedNote {
   name: string;
@@ -119,17 +118,18 @@ function renderPreview(md: string) {
 
 function setBusy(busy: boolean) {
   isBeautifying = busy;
-
   $beautify.disabled = busy || !$input.value.trim();
   $clear.disabled = busy;
   $copy.disabled = busy || !lastMarkdown.trim();
-  $save.disabled = busy || !lastMarkdown.trim();
-  $addNoteBtn.disabled = busy || !$input.value.trim();
+  $export.disabled = busy || !lastMarkdown.trim();  // renamed
+  $saveNote.disabled = busy || !$input.value.trim();  // new Save button
   $beautify.textContent = busy ? "Beautifying..." : "Beautify";
 }
 
 function updateCountsAndButtons() {
   const n = $input.value.length;
+  $export.disabled = isBeautifying || !lastMarkdown.trim();  // renamed
+  $saveNote.disabled = isBeautifying || !$input.value.trim();  // new Save button
   $inCount.textContent = `${n.toLocaleString()} chars`;
   setBusy(isBeautifying); // recompute disabled state based on current text/output
 }
@@ -197,7 +197,7 @@ async function saveZip() {
   if (!lastMarkdown.trim() || isBeautifying) return;
 
   setStatus("Downloading DOCX+PDF ZIP ...");
-  $save.disabled = true;
+  $export.disabled = true;
 
   try {
     const res = await fetch(`${API_BASE}/api/export`, {
@@ -231,7 +231,7 @@ async function saveZip() {
 $beautify.addEventListener("click", () => void beautify());
 $clear.addEventListener("click", () => clearAll());
 $copy.addEventListener("click", () => void copyMarkdown());
-$save.addEventListener("click", () => void saveZip());
+$export.addEventListener("click", () => void saveZip());
 
 $input.addEventListener("input", updateCountsAndButtons);
 
@@ -276,7 +276,7 @@ async function saveCurrentNote(): Promise<void> {
     }
   }
 
-  $addNoteBtn.disabled = true;
+  $saveNote.disabled = true;
   setStatus("Generating note name…");
 
   try {
@@ -300,7 +300,7 @@ async function saveCurrentNote(): Promise<void> {
 
     // Clear form for new note
     $input.value = "";
-    lastMarkdown  = "";
+    lastMarkdown = "";
     $output.innerHTML = `<div class="muted">Beautified markdown will appear here.</div>`;
     $notesDropdown.value = "";
     updateCountsAndButtons();
@@ -314,7 +314,7 @@ async function saveCurrentNote(): Promise<void> {
 }
 
 
-$addNoteBtn.addEventListener("click", () => void saveCurrentNote());
+$saveNote.addEventListener("click", () => void saveCurrentNote());
 
 $notesDropdown.addEventListener("change", async () => {
   const idx = $notesDropdown.value;
@@ -325,7 +325,7 @@ $notesDropdown.addEventListener("change", async () => {
   if (!note) return;
 
   $input.value = note.input;
-  lastMarkdown  = note.markdown;
+  lastMarkdown = note.markdown;
   $output.innerHTML = lastMarkdown.trim()
     ? renderPreview(lastMarkdown)
     : `<div class="muted">No output.</div>`;

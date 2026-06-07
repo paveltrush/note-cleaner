@@ -7,9 +7,9 @@ const inCountEl = document.getElementById("inCount");
 const beautifyBtn = document.getElementById("beautifyBtn");
 const clearBtn = document.getElementById("clearBtn");
 const copyBtn = document.getElementById("copyBtn");
-const saveBtn = document.getElementById("saveBtn");
+const exportBtn = document.getElementById("exportBtn");
 const notesDropdownEl = document.getElementById("notesDropdown");
-const addNoteBtnEl = document.getElementById("addNoteBtn");
+const saveNoteBtnEl = document.getElementById("saveNoteBtn");
 let isBeautifying = false;
 let lastMarkdown = "";
 function must(el, id) {
@@ -24,9 +24,9 @@ const $inCount = must(inCountEl, "inCount");
 const $beautify = must(beautifyBtn, "beautifyBtn");
 const $clear = must(clearBtn, "clearBtn");
 const $copy = must(copyBtn, "copyBtn");
-const $save = must(saveBtn, "saveBtn");
+const $export = must(exportBtn, "exportBtn");
 const $notesDropdown = must(notesDropdownEl, "notesDropdown");
-const $addNoteBtn = must(addNoteBtnEl, "addNoteBtn");
+const $saveNote = must(saveNoteBtnEl, "saveNoteBtn");
 function setStatus(msg) {
     $status.textContent = msg;
 }
@@ -95,12 +95,14 @@ function setBusy(busy) {
     $beautify.disabled = busy || !$input.value.trim();
     $clear.disabled = busy;
     $copy.disabled = busy || !lastMarkdown.trim();
-    $save.disabled = busy || !lastMarkdown.trim();
-    $addNoteBtn.disabled = busy || !$input.value.trim();
+    $export.disabled = busy || !lastMarkdown.trim(); // renamed
+    $saveNote.disabled = busy || !$input.value.trim(); // new Save button
     $beautify.textContent = busy ? "Beautifying..." : "Beautify";
 }
 function updateCountsAndButtons() {
     const n = $input.value.length;
+    $export.disabled = isBeautifying || !lastMarkdown.trim(); // renamed
+    $saveNote.disabled = isBeautifying || !$input.value.trim(); // new Save button
     $inCount.textContent = `${n.toLocaleString()} chars`;
     setBusy(isBeautifying); // recompute disabled state based on current text/output
 }
@@ -163,7 +165,7 @@ async function saveZip() {
     if (!lastMarkdown.trim() || isBeautifying)
         return;
     setStatus("Downloading DOCX+PDF ZIP ...");
-    $save.disabled = true;
+    $export.disabled = true;
     try {
         const res = await fetch(`${API_BASE}/api/export`, {
             method: "POST",
@@ -194,7 +196,7 @@ async function saveZip() {
 $beautify.addEventListener("click", () => void beautify());
 $clear.addEventListener("click", () => clearAll());
 $copy.addEventListener("click", () => void copyMarkdown());
-$save.addEventListener("click", () => void saveZip());
+$export.addEventListener("click", () => void saveZip());
 $input.addEventListener("input", updateCountsAndButtons);
 async function loadSelectedTextFromContextMenu() {
     // chrome.storage.session exists in MV3
@@ -236,7 +238,7 @@ async function saveCurrentNote() {
             return;
         }
     }
-    $addNoteBtn.disabled = true;
+    $saveNote.disabled = true;
     setStatus("Generating note name…");
     try {
         const res = await fetch(`${API_BASE}/api/generate-note-name`, {
@@ -272,7 +274,7 @@ async function saveCurrentNote() {
         updateCountsAndButtons();
     }
 }
-$addNoteBtn.addEventListener("click", () => void saveCurrentNote());
+$saveNote.addEventListener("click", () => void saveCurrentNote());
 $notesDropdown.addEventListener("change", async () => {
     const idx = $notesDropdown.value;
     if (!idx)
