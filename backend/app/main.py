@@ -165,3 +165,20 @@ async def export(req: ExportRequest):
     zip_buf.seek(0)
     headers = {"Content-Disposition": f'attachment; filename="{base_name}.zip"'}
     return StreamingResponse(zip_buf, media_type="application/zip", headers=headers)
+
+@app.post("/api/generate-note-name")
+async def generate_note_name(req: TextRequest):
+    prompt = (
+        f"Generate a concise 2–5 word title for this note. "
+        f"Return ONLY the title, no quotes, no explanation:\n\n{req.text[:500]}"
+    )
+    response = client.chat.completions.create(
+        model="gpt-4.1-mini",
+        messages=[
+            {"role": "system", "content": "You generate concise titles for notes. Return only the title."},
+            {"role": "user", "content": prompt},
+        ],
+        temperature=0.5,
+    )
+    name = response.choices[0].message.content.strip().strip("\"'")
+    return {"name": name}

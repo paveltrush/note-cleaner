@@ -122,6 +122,41 @@
       .out ul { margin: 6px 0 10px 18px; }
       .out blockquote { margin: 10px 0; padding-left: 10px; border-left: 3px solid #334155; color: #cbd5e1; }
       .out strong { color: #fff; }
+      .notes-bar {
+        padding: 7px 12px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .notes-bar select {
+        flex: 1;
+        background: var(--panel);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 5px 10px;
+        font-size: 12px;
+        cursor: pointer;
+        outline: none;
+      }
+      .notes-bar select:focus { border-color: var(--blue); }
+      .add-btn {
+        background: var(--blue);
+        border: none;
+        border-radius: 8px;
+        color: white;
+        font-size: 20px;
+        font-weight: 700;
+        width: 30px;
+        height: 30px;
+        min-width: unset;
+        padding: 0;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .add-btn:hover:not(:disabled) { background: var(--blue2); }
+      .add-btn:disabled { opacity: 0.5; cursor: not-allowed; }
     </style>
   </head>
   <body>
@@ -134,6 +169,13 @@
           <button id="saveBtn" class="green" disabled>Save</button>
         </div>
       </header>
+
+      <div class="notes-bar">
+        <select id="notesDropdown">
+          <option value="">— Saved notes —</option>
+        </select>
+        <button id="addNoteBtn" class="add-btn" title="Save note & start fresh" disabled>+</button>
+      </div>
 
       <main>
         <section class="panel">

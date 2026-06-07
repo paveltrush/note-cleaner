@@ -13,6 +13,9 @@ const clearBtn = document.getElementById("clearBtn") as HTMLButtonElement | null
 const copyBtn = document.getElementById("copyBtn") as HTMLButtonElement | null;
 const saveBtn = document.getElementById("saveBtn") as HTMLButtonElement | null;
 
+const notesDropdownEl = document.getElementById("notesDropdown") as HTMLSelectElement | null;
+const addNoteBtnEl   = document.getElementById("addNoteBtn")   as HTMLButtonElement | null;
+
 let isBeautifying = false;
 let lastMarkdown = "";
 
@@ -30,6 +33,17 @@ const $beautify = must(beautifyBtn, "beautifyBtn");
 const $clear = must(clearBtn, "clearBtn");
 const $copy = must(copyBtn, "copyBtn");
 const $save = must(saveBtn, "saveBtn");
+
+const $notesDropdown = must(notesDropdownEl, "notesDropdown");
+const $addNoteBtn    = must(addNoteBtnEl,    "addNoteBtn");
+
+
+interface SavedNote {
+  name: string;
+  input: string;
+  markdown: string;
+  savedAt: string;
+}
 
 function setStatus(msg: string) {
   $status.textContent = msg;
@@ -110,7 +124,7 @@ function setBusy(busy: boolean) {
   $clear.disabled = busy;
   $copy.disabled = busy || !lastMarkdown.trim();
   $save.disabled = busy || !lastMarkdown.trim();
-
+  $addNoteBtn.disabled = busy || !$input.value.trim();
   $beautify.textContent = busy ? "Beautifying..." : "Beautify";
 }
 
@@ -234,6 +248,90 @@ async function loadSelectedTextFromContextMenu() {
     await beautify();
   }
 }
+
+async function loadNotesDropdown(): Promise<void> {
+  const { savedNotes } = await chrome.storage.local.get("savedNotes");
+  const notes: SavedNote[] = Array.isArray(savedNotes) ? savedNotes : [];
+  $notesDropdown.innerHTML = '<option value="">— Saved notes —</option>';
+  notes.forEach((note, index) => {
+    const opt = document.createElement("option");
+    opt.value = String(index);
+    opt.textContent = note.name;
+    $notesDropdown.appendChild(opt);
+  });
+}
+
+async function saveCurrentNote(): Promise<void> {
+  const inputText = $input.value.trim();
+  if (!inputText) { setStatus("Nothing to save"); return; }
+
+  // Auto-beautify first if markdown hasn't been generated yet
+  if (!lastMarkdown.trim()) {
+    setStatus("Beautifying before saving…");
+    await beautify();
+    // If it still failed (e.g. API error), abort the save
+    if (!lastMarkdown.trim()) {
+      setStatus("Beautify failed — note not saved");
+      return;
+    }
+  }
+
+  $addNoteBtn.disabled = true;
+  setStatus("Generating note name…");
+
+  try {
+    const res = await fetch(`${API_BASE}/api/generate-note-name`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: inputText }),
+    });
+    if (!res.ok) throw new Error(`Name generation failed (${res.status})`);
+    const { name } = await res.json() as { name: string };
+
+    const { savedNotes } = await chrome.storage.local.get("savedNotes");
+    const notes: SavedNote[] = Array.isArray(savedNotes) ? savedNotes : [];
+    notes.unshift({
+      name,
+      input: inputText,       // original raw text
+      markdown: lastMarkdown, // guaranteed non-empty now
+      savedAt: new Date().toISOString(),
+    });
+    await chrome.storage.local.set({ savedNotes: notes });
+
+    // Clear form for new note
+    $input.value = "";
+    lastMarkdown  = "";
+    $output.innerHTML = `<div class="muted">Beautified markdown will appear here.</div>`;
+    $notesDropdown.value = "";
+    updateCountsAndButtons();
+    await loadNotesDropdown();
+    setStatus(`Saved: "${name}"`);
+  } catch (e: any) {
+    setStatus(`Save failed: ${e?.message ?? e}`);
+  } finally {
+    updateCountsAndButtons();
+  }
+}
+
+
+$addNoteBtn.addEventListener("click", () => void saveCurrentNote());
+
+$notesDropdown.addEventListener("change", async () => {
+  const idx = $notesDropdown.value;
+  if (!idx) return;
+  const { savedNotes } = await chrome.storage.local.get("savedNotes");
+  const notes: SavedNote[] = Array.isArray(savedNotes) ? savedNotes : [];
+  const note = notes[Number(idx)];
+  if (!note) return;
+
+  $input.value = note.input;
+  lastMarkdown  = note.markdown;
+  $output.innerHTML = lastMarkdown.trim()
+    ? renderPreview(lastMarkdown)
+    : `<div class="muted">No output.</div>`;
+  updateCountsAndButtons();
+  setStatus(`Loaded: "${note.name}"`);
+});
 
 // Initial state
 updateCountsAndButtons();
