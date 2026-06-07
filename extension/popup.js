@@ -27,6 +27,13 @@ const $copy = must(copyBtn, "copyBtn");
 const $export = must(exportBtn, "exportBtn");
 const $notesDropdown = must(notesDropdownEl, "notesDropdown");
 const $saveNote = must(saveNoteBtnEl, "saveNoteBtn");
+function debounce(fn, ms) {
+    let timer;
+    return ((...args) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn(...args), ms);
+    });
+}
 function setStatus(msg) {
     $status.textContent = msg;
 }
@@ -126,6 +133,7 @@ async function beautify() {
             ? renderPreview(lastMarkdown)
             : `<div class="muted">No output.</div>`;
         setStatus("Done");
+        void saveDraft();
     }
     catch (e) {
         setStatus(String(e?.message ?? e));
@@ -142,6 +150,26 @@ function clearAll() {
     $output.innerHTML = `<div class="muted">Beautified markdown will appear here.</div>`;
     setStatus("Cleared");
     updateCountsAndButtons();
+    void chrome.storage.local.remove("draft");
+}
+async function saveDraft() {
+    const draft = { input: $input.value, markdown: lastMarkdown };
+    await chrome.storage.local.set({ draft });
+}
+async function loadDraft() {
+    const { draft } = await chrome.storage.local.get("draft");
+    if (!draft)
+        return;
+    const d = draft;
+    if (!d.input?.trim())
+        return;
+    $input.value = d.input;
+    lastMarkdown = d.markdown ?? "";
+    $output.innerHTML = lastMarkdown.trim()
+        ? renderPreview(lastMarkdown)
+        : `<div class="muted">Beautified markdown will appear here.</div>`;
+    updateCountsAndButtons();
+    setStatus("Draft restored");
 }
 async function copyMarkdown() {
     if (!lastMarkdown.trim())
@@ -197,7 +225,15 @@ $beautify.addEventListener("click", () => void beautify());
 $clear.addEventListener("click", () => clearAll());
 $copy.addEventListener("click", () => void copyMarkdown());
 $export.addEventListener("click", () => void saveZip());
-$input.addEventListener("input", updateCountsAndButtons);
+const debouncedSaveDraft = debounce(() => void saveDraft(), 500);
+$input.addEventListener("input", () => {
+    updateCountsAndButtons();
+    debouncedSaveDraft(); // ADD: auto-save draft on input
+});
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden")
+        void saveDraft();
+});
 async function loadSelectedTextFromContextMenu() {
     // chrome.storage.session exists in MV3
     const { selectedText } = await chrome.storage.session.get("selectedText");
@@ -258,6 +294,7 @@ async function saveCurrentNote() {
             savedAt: new Date().toISOString(),
         });
         await chrome.storage.local.set({ savedNotes: notes });
+        await chrome.storage.local.remove("draft");
         // Clear form for new note
         $input.value = "";
         lastMarkdown = "";
@@ -295,7 +332,8 @@ $notesDropdown.addEventListener("change", async () => {
 // Initial state
 updateCountsAndButtons();
 setStatus("Ready");
-// Load selection if present
-loadSelectedTextFromContextMenu().catch((e) => {
-    console.error("Failed to load selected text:", e);
-});
+loadNotesDropdown().catch(console.error);
+// Load draft first, then context menu selection takes priority if present
+loadDraft()
+    .then(() => loadSelectedTextFromContextMenu())
+    .catch((e) => console.error("Init failed:", e));
