@@ -2,9 +2,9 @@ import { useEffect } from "react";
 
 export default function PrivacyPolicy() {
   useEffect(() => {
-    document.title = "Policy";
+    document.title = "Privacy Policy";
   }, []);
-  
+
   return (
     <div className="min-h-screen bg-gray-50 p-8">
       <div className="mx-auto max-w-4xl">
@@ -55,10 +55,24 @@ export default function PrivacyPolicy() {
           <p>The information is used only to generate the requested formatting output.</p>
 
           <h2>Data Storage</h2>
-          <p>We do not permanently store user-submitted content.</p>
+          <h3>Local Browser Storage</h3>
+          <p>Note Cleaner may store certain information locally within your browser to support core functionality and improve the user experience.</p>
+          <p>Locally stored information may include:</p>
+          <ul>
+            <li>Saved notes</li>
+            <li>Formatting history</li>
+            <li>User preferences</li>
+            <li>Settings</li>
+            <li>Recent formatting results</li>
+          </ul>
+          <p>This information is stored on your device using browser-provided storage mechanisms and remains under your control.</p>
+
+          <h3>Server Storage</h3>
+          <p>We do not permanently store user-submitted content on our servers.</p>
           <p>
             Text submitted for formatting may be temporarily processed in memory or logged for technical
-            troubleshooting purposes and is deleted within a reasonable period.
+            troubleshooting purposes and is deleted within a reasonable period unless otherwise required
+            for security, legal, or operational purposes.
           </p>
 
           <h2>Analytics</h2>
@@ -105,7 +119,7 @@ export default function PrivacyPolicy() {
             We use reasonable administrative, technical, and organizational safeguards to protect information
             during transmission and processing.
           </p>
-          <p>However, no method of electronic transmission or storage is completely secure.</p>
+          <p>However, no method of electronic transmission or storage is completely secure, and we cannot guarantee absolute security.</p>
 
           <h2>Children&apos;s Privacy</h2>
           <p>Note Cleaner is not intended for children under the age of 13.</p>
@@ -113,11 +127,23 @@ export default function PrivacyPolicy() {
 
           <h2>Changes to This Privacy Policy</h2>
           <p>We may update this Privacy Policy from time to time.</p>
-          <p>Any changes will be posted on this page with an updated revision date.</p>
+          <p>
+            If we make material changes to how information is collected, processed, stored, or shared,
+            we will update this Privacy Policy and revise the &quot;Last Updated&quot; date above.
+          </p>
+
+          <h2>Your Control Over Data</h2>
+          <p>You may remove locally stored information at any time by:</p>
+          <ul>
+            <li>Deleting notes within the extension</li>
+            <li>Clearing the extension&apos;s stored data through your browser settings</li>
+            <li>Uninstalling the extension</li>
+          </ul>
+          <p>Removing the extension may also remove locally stored extension data, depending on your browser&apos;s behavior.</p>
 
           <h2>Contact Information</h2>
           <p>If you have questions about this Privacy Policy, please contact:</p>
-          <p><strong>Email:</strong> paveltrush019@gmail.com</p>
+          <p><strong>Email:</strong> <a href="mailto:paveltrush019@gmail.com">paveltrush019@gmail.com</a></p>
         </div>
       </div>
     </div>
