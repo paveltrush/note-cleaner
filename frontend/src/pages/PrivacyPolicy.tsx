@@ -11,7 +11,7 @@ export default function PrivacyPolicy() {
         <h1 className="mb-6 text-4xl font-bold text-gray-900">Privacy Policy</h1>
 
         <div className="prose prose-lg max-w-none">
-          <p><strong>Last Updated:</strong> May 2026</p>
+          <p><strong>Last Updated:</strong> June 2026</p>
 
           <h2>Introduction</h2>
           <p>Welcome to Note Cleaner (&quot;we,&quot; &quot;our,&quot; or &quot;us&quot;).</p>
