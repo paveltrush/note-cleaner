@@ -60,42 +60,6 @@
       gap: 10px;
     }
 
-    /* mode dropdown */
-    .controls {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .select {
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.02);
-      color: var(--text);
-      padding: 9px 10px;
-      border-radius: 10px;
-      font-weight: 700;
-      outline: none;
-      min-width: 210px;
-    }
-
-    /* Ensure the opened dropdown options are readable */
-    .select option {
-      background: #ffffff;
-      /* dropdown list item background */
-      color: #000000;
-      /* dropdown list item text */
-    }
-
-    /* (Optional) highlight hovered/selected option in the opened list */
-    .select option:checked {
-      background: #e5e7eb;
-      color: #000000;
-    }
-
-    .select:focus {
-      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.35);
-    }
-
     button {
       border: 1px solid transparent;
       border-radius: 10px;
@@ -249,6 +213,54 @@
     .out strong {
       color: #fff;
     }
+
+    .notes-bar {
+      padding: 7px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .notes-bar select {
+      flex: 1;
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .notes-bar select:focus {
+      border-color: var(--blue);
+    }
+
+    .add-btn {
+      background: var(--blue);
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-size: 20px;
+      font-weight: 700;
+      width: 30px;
+      height: 30px;
+      min-width: unset;
+      padding: 0;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .add-btn:hover:not(:disabled) {
+      background: var(--blue2);
+    }
+
+    .add-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
   </style>
 </head>
 
@@ -256,24 +268,19 @@
   <div class="wrap">
     <header>
       <h1>Note Cleaner</h1>
-
-      <!-- NEW: mode selector + buttons -->
-      <div class="controls">
-        <select id="modeSelect" class="select" title="Choose a preset">
-          <option value="basic" selected>Basic (default)</option>
-          <option value="email">Email organizing</option>
-          <option value="work_chat">Messy work chat</option>
-          <option value="student_notes">Student notes</option>
-          <option value="tasks">Tasks</option>
-        </select>
-
-        <div class="btns">
-          <button id="beautifyBtn" class="primary">Beautify</button>
-          <button id="clearBtn" class="gray">Clear</button>
-          <button id="saveBtn" class="green" disabled>Save</button>
-        </div>
+      <div class="btns">
+        <button id="beautifyBtn" class="primary">Beautify</button>
+        <button id="clearBtn" class="gray">Clear</button>
+        <button id="exportBtn" class="green" disabled>Export</button>
       </div>
     </header>
+
+    <div class="notes-bar">
+      <select id="notesDropdown">
+        <option value="">— Saved notes —</option>
+      </select>
+      <button id="saveNoteBtn" class="primary" disabled>Save</button>
+    </div>
 
     <main>
       <section class="panel">
