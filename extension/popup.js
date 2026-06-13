@@ -16,6 +16,7 @@ const copyBtn = document.getElementById("copyBtn");
 const exportBtn = document.getElementById("exportBtn");
 const notesDropdownEl = document.getElementById("notesDropdown");
 const saveNoteBtnEl = document.getElementById("saveNoteBtn");
+const modeSelectEl = document.getElementById("modeSelect");
 let isBeautifying = false;
 let lastMarkdown = "";
 function must(el, id) {
@@ -39,6 +40,17 @@ function debounce(fn, ms) {
         clearTimeout(timer);
         timer = setTimeout(() => fn(...args), ms);
     });
+}
+const $modeSelect = modeSelectEl; // don't hard-require it yet
+function getSelectedMode() {
+    const v = ($modeSelect?.value || MODE_BASIC);
+    return (v === MODE_BASIC ||
+        v === MODE_EMAIL ||
+        v === MODE_WORK_CHAT ||
+        v === MODE_STUDENT_NOTES ||
+        v === MODE_TASKS)
+        ? v
+        : MODE_BASIC;
 }
 function setStatus(msg) {
     $status.textContent = msg;
@@ -123,7 +135,6 @@ async function beautify() {
     const text = $input.value;
     if (!text.trim() || isBeautifying)
         return;
-    const mode = getSelectedMode(); // NEW
     setBusy(true);
     setStatus("Calling /api/beautify ...");
     try {
@@ -131,7 +142,7 @@ async function beautify() {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             // send mode to backend
-            body: JSON.stringify({ text, mode }),
+            body: JSON.stringify({ text }),
         });
         if (!res.ok)
             throw new Error(`Beautify failed (${res.status})`);

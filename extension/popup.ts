@@ -181,8 +181,6 @@ async function beautify() {
   const text = $input.value;
   if (!text.trim() || isBeautifying) return;
 
-  const mode = getSelectedMode(); // NEW
-
   setBusy(true);
   setStatus("Calling /api/beautify ...");
 
@@ -191,7 +189,7 @@ async function beautify() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       // send mode to backend
-      body: JSON.stringify({ text, mode }),
+      body: JSON.stringify({text}),
     });
 
     if (!res.ok) throw new Error(`Beautify failed (${res.status})`);
