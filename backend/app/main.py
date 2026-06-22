@@ -20,19 +20,19 @@ ENV_PATH = Path(__file__).resolve().parents[1] / ".env"  # backend/.env
 
 
 load_dotenv(dotenv_path=ENV_PATH)
-print(f"{os.getenv("APP_URI", "none")}")
+print(f"{os.getenv('APP_URI', 'none')}")
 
 app = FastAPI()
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[os.getenv("APP_URI", "http://localhost:8000")],
+    allow_origins=[os.getenv('APP_URI', 'http://localhost:8000')],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+client = OpenAI(api_key=os.getenv('OPENAI_API_KEY'))
 
 
 class TextRequest(BaseModel):
