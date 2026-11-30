@@ -11,6 +11,8 @@
   },
   "dependencies": {
     "axios": "^1.13.6",
+    "baseline-browser-mapping": "^2.11.41",
+    "caniuse-lite": "^1.0.30001829",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "react-markdown": "^10.1.0",
