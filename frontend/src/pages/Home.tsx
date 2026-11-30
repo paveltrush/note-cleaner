@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useCanonical } from "../useCanonical";
 
 const CHROME_STORE_URL =
   import.meta.env.VITE_CHROME_STORE_URL ?? "https://chromewebstore.google.com/";
@@ -127,6 +128,7 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 }
 
 export default function Home() {
+  useCanonical("/");
   useEffect(() => {
     document.title = "Note Cleaner – Turn messy text into clean notes";
   }, []);

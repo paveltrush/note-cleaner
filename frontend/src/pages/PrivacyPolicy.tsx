@@ -1,6 +1,8 @@
 import { useEffect } from "react";
+import { useCanonical } from "../useCanonical";
 
 export default function PrivacyPolicy() {
+  useCanonical("/privacy");
   useEffect(() => {
     document.title = "Privacy Policy";
   }, []);
